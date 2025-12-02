@@ -3,195 +3,192 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lecteur d'Audiobooks</title>
+  <title>Cartes plein écran</title>
   <style>
+    :root {
+      --card-count: 5;
+      --gap: 1rem;
+      --card-radius: 18px;
+      --shadow: 0 18px 36px rgba(0, 0, 0, 0.15);
+    }
+
+    * { box-sizing: border-box; }
+
     body {
       margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 20% 20%, #122c42, #0a1c2c 50%, #061422 100%);
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #fff;
+      overflow: hidden;
+    }
+
+    .stack {
       height: 100vh;
+      width: min(92vw, 540px);
       display: flex;
+      flex-direction: column;
+      gap: var(--gap);
       justify-content: center;
-      align-items: center;
-      background-color: #fffde7;
-      font-family: 'Arial', sans-serif;
-      font-size: 1.2rem; /* +20% */
+      padding: clamp(0.5rem, 1vw, 1.5rem) 0;
+      margin: 0 auto;
     }
-    #player {
-      background: #ffffff;
-      padding: 24px;
-      padding-bottom: 100px;
-      border-radius: 12px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-      text-align: center;
-      max-width: 384px;
+
+    .card {
       position: relative;
+      flex: 1 1 0;
+      height: calc((100vh - (var(--card-count) - 1) * var(--gap)) / var(--card-count));
+      perspective: 1400px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    #cover {
+
+    .card-inner {
+      position: relative;
       width: 100%;
-      border-radius: 8px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      height: 100%;
+      aspect-ratio: 2.5 / 3.5;
+      border-radius: var(--card-radius);
+      box-shadow: var(--shadow);
+      transition: transform 0.7s ease, box-shadow 0.3s ease;
+      transform-style: preserve-3d;
+      cursor: pointer;
     }
-    /* Visualizer bars */
-    #visualizer {
-      display: none;
-      margin: 18px auto 0;
-      height: 24px;
-      justify-content: center;
-      gap: 7px;
-    }
-    #visualizer.playing { display: flex; }
-    .bar {
-      width: 7px;
-      background: #90a4ae;
-      animation: bounce 0.6s infinite ease-in-out;
-      animation-delay: var(--delay);
-      transform-origin: bottom;
-    }
-    .bar:nth-child(1) { --delay: 0s; }
-    .bar:nth-child(2) { --delay: 0.2s; }
-    .bar:nth-child(3) { --delay: 0.4s; }
-    @keyframes bounce {
-      0%,100%{transform:scaleY(0.3);}50%{transform:scaleY(1);}
-    }
-    /* Contrôles fixes à l'intérieur du player */
-    #controls {
+
+    .card-inner:hover { box-shadow: 0 24px 48px rgba(0, 0, 0, 0.22); }
+
+    .card.is-flipped .card-inner { transform: rotateY(180deg); }
+
+    .face {
       position: absolute;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      gap: 18px;
+      inset: 0;
+      border-radius: var(--card-radius);
+      backface-visibility: hidden;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      padding: clamp(0.9rem, 2vw, 1.2rem);
     }
-    /* Bouton plein écran fixé hors du player */
-    #fullscreen-button {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      width: 72px;
-      height: 72px;
-      border: none;
-      border-radius: 50%;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-      background: #90a4ae;
-      transition: transform 0.1s ease;
-      z-index: 1000;
+
+    .back {
+      background: repeating-linear-gradient(45deg, #0b5fa5 0 12px, #0a4c85 12px 24px);
+      border: 6px solid #0b72c0;
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,0.2);
+      place-items: center;
     }
-    #fullscreen-button:active { transform: scale(0.9); }
-    .icon-button {
-      width: 72px;
-      height: 72px;
-      border: none;
-      border-radius: 50%;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-      background: #ffffff;
-      transition: transform 0.1s ease;
+
+    .back::after {
+      content: "";
+      width: 60%;
+      height: 60%;
+      border-radius: 14px;
+      background: radial-gradient(circle, rgba(255,255,255,0.8), rgba(255,255,255,0) 70%);
+      mask: radial-gradient(circle at 50% 50%, rgba(0,0,0,0.6), transparent 60%);
     }
-    .icon-button:active { transform: scale(0.9); }
-    #play { background: #8bc34a; }
-    #pause { background: #ffc107; }
-    #stop { background: #e91e63; }
-    svg { width: 38px; height: 38px; fill: #ffffff; }
-    #prev svg, #next svg { fill: #000000; width: 34px; height: 34px; }
+
+    .front {
+      background: #fefdf8;
+      color: #1b1b1b;
+      border: 6px solid #f2f0e8;
+      transform: rotateY(180deg);
+    }
+
+    .corner {
+      font-weight: 700;
+      font-size: clamp(1.2rem, 2vw, 1.5rem);
+      line-height: 1.1;
+    }
+
+    .corner.bottom { justify-self: end; align-self: end; transform: rotate(180deg); }
+
+    .symbol {
+      align-self: center;
+      justify-self: center;
+      font-size: clamp(2.4rem, 5vw, 3.8rem);
+      letter-spacing: 2px;
+    }
+
+    .red { color: #d32027; }
+    .black { color: #1a1c20; }
+
+    @media (max-width: 768px) {
+      :root { --card-count: 1; --gap: 0; }
+      body { padding: 0; }
+      .stack { width: 100vw; }
+    }
   </style>
 </head>
 <body>
-  <div id="player">
-    <img id="cover" src="" alt="Couverture du livre">
-    <audio id="audio" src=""></audio>
-    <div id="visualizer">
-      <div class="bar"></div>
-      <div class="bar"></div>
-      <div class="bar"></div>
-    </div>
-    <div id="controls">
-      <button id="prev" class="icon-button" title="Précédent">
-        <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
-      </button>
-      <button id="play" class="icon-button" title="Play">
-        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-      </button>
-      <button id="pause" class="icon-button" title="Pause">
-        <svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
-      </button>
-      <button id="stop" class="icon-button" title="Stop">
-        <svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>
-      </button>
-      <button id="next" class="icon-button" title="Suivant">
-        <svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg>
-      </button>
-    </div>
-  </div>
-  <!-- Bouton Plein écran hors du player -->
-  <button id="fullscreen-button" class="icon-button" title="Plein écran">
-    <svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm0-4h2V7h3V5H7v5zm10 9h-3v2h5v-5h-2v3zm0-13v2h3v3h2V5h-5z"/></svg>
-  </button>
+  <div class="stack" id="stack"></div>
+
   <script>
-    const books = [
-      { cover: 'covers/cover1.jpg',  audio: 'audio/book1.mp3'  },
-      { cover: 'covers/cover2.jpg',  audio: 'audio/book2.mp3'  },
-      { cover: 'covers/cover3.jpg',  audio: 'audio/book3.mp3'  },
-      { cover: 'covers/cover4.jpg',  audio: 'audio/book4.mp3'  },
-      { cover: 'covers/cover5.jpg',  audio: 'audio/book5.mp3'  },
-      { cover: 'covers/cover6.jpg',  audio: 'audio/book6.mp3'  },
-      { cover: 'covers/cover7.jpg',  audio: 'audio/book7.mp3'  },
-      { cover: 'covers/cover8.jpg',  audio: 'audio/book8.mp3'  },
-      { cover: 'covers/cover9.jpg',  audio: 'audio/book9.mp3'  },
-      { cover: 'covers/cover10.jpg', audio: 'audio/book10.mp3' },
-      { cover: 'covers/cover11.jpg', audio: 'audio/book11.mp3' }
+    const suits = [
+      { icon: "♠", color: "black" },
+      { icon: "♥", color: "red" },
+      { icon: "♦", color: "red" },
+      { icon: "♣", color: "black" }
     ];
-    let currentIndex = 0;
-    const coverImg = document.getElementById('cover');
-    const audioEl = document.getElementById('audio');
-    const visualizer = document.getElementById('visualizer');
-    const prevBtn = document.getElementById('prev');
-    const playBtn = document.getElementById('play');
-    const pauseBtn = document.getElementById('pause');
-    const stopBtn = document.getElementById('stop');
-    const nextBtn = document.getElementById('next');
-    const fullBtn = document.getElementById('fullscreen-button');
-    function loadBook(i) {
-      const book = books[i];
-      coverImg.src = book.cover;
-      audioEl.src = book.audio;
-      visualizer.classList.remove('playing');
-    }
-    loadBook(currentIndex);
-    prevBtn.addEventListener('click', () => {
-      currentIndex = (currentIndex - 1 + books.length) % books.length;
-      loadBook(currentIndex);
-      audioEl.pause();
+
+    const ranks = ["A", "K", "Q", "J", "10", "9", "8", "7"];
+
+    const stack = document.getElementById("stack");
+    const totalCards = Math.min(ranks.length, 5);
+    document.documentElement.style.setProperty("--card-count", totalCards);
+
+    const deck = Array.from({ length: totalCards }, (_, index) => {
+      const suit = suits[index % suits.length];
+      return { rank: ranks[index], ...suit };
     });
-    nextBtn.addEventListener('click', () => {
-      currentIndex = (currentIndex + 1) % books.length;
-      loadBook(currentIndex);
-      audioEl.pause();
+
+    deck.forEach((cardData, idx) => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.setAttribute("aria-label", `${cardData.rank} de ${cardData.icon}`);
+
+      const inner = document.createElement("div");
+      inner.className = "card-inner";
+
+      const back = document.createElement("div");
+      back.className = "face back";
+
+      const front = document.createElement("div");
+      front.className = "face front";
+
+      const top = document.createElement("div");
+      top.className = `corner ${cardData.color}`;
+      top.textContent = `${cardData.rank}\n${cardData.icon}`;
+
+      const center = document.createElement("div");
+      center.className = `symbol ${cardData.color}`;
+      center.textContent = cardData.icon.repeat(cardData.rank === "10" ? 2 : 1);
+
+      const bottom = document.createElement("div");
+      bottom.className = `corner bottom ${cardData.color}`;
+      bottom.textContent = `${cardData.rank}\n${cardData.icon}`;
+
+      front.append(top, center, bottom);
+      inner.append(back, front);
+      card.append(inner);
+      stack.append(card);
+
+      card.addEventListener("click", () => {
+        card.classList.toggle("is-flipped");
+      });
+
+      // Staggered reveal animation
+      inner.style.transform = "translateY(24px) scale(0.98)";
+      inner.style.opacity = "0";
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          inner.style.transition = "transform 0.7s ease, opacity 0.7s ease, box-shadow 0.3s ease";
+          inner.style.transform = "translateY(0) scale(1)";
+          inner.style.opacity = "1";
+        }, idx * 120);
+      });
     });
-    playBtn.addEventListener('click', () => {
-      audioEl.play();
-      visualizer.classList.add('playing');
-    });
-    pauseBtn.addEventListener('click', () => {
-      audioEl.pause();
-      visualizer.classList.remove('playing');
-    });
-    stopBtn.addEventListener('click', () => {
-      audioEl.pause();
-      audioEl.currentTime = 0;
-      visualizer.classList.remove('playing');
-    });
-    fullBtn.addEventListener('click', () => {
-      if (document.fullscreenElement) document.exitFullscreen();
-      else document.documentElement.requestFullscreen();
-    });
-    audioEl.addEventListener('pause', () => visualizer.classList.remove('playing'));
-    audioEl.addEventListener('ended', () => visualizer.classList.remove('playing'));
   </script>
 </body>
 </html>
